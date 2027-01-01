@@ -214,4 +214,16 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | Sessions als JSON statt als serialisierte PHP-Objekte speichern.
+    | Schützt vor Gadget-Chain-Angriffen, falls der APP_KEY bekannt wird.
+    |
+    */
+
+    'serialization' => 'json',
+
 ];

@@ -105,4 +105,16 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | Keine PHP-Objekte aus dem Cache deserialisieren. Schützt vor
+    | Gadget-Chain-Angriffen, falls der APP_KEY bekannt wird.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];
