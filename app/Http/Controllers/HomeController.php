@@ -15,7 +15,10 @@ class HomeController extends Controller
         $cashboxes = CashBox::with(['bookings' => function ($query) {
             $query->orderBy('booking_date', 'desc')->orderBy('id', 'desc')->take(20);
         }, 'bookings.category'])->orderBy('name')->get();
-        $outgoings = CashBox::with(['bookings.category'])
+        $schoolYearStart = $this->currentSchoolYearStart();
+        $outgoings = CashBox::with(['bookings' => function ($query) use ($schoolYearStart) {
+            $query->where('booking_date', '>=', $schoolYearStart);
+        }, 'bookings.category'])
             ->get()
             ->mapWithKeys(function ($cashBox) {
                 // Gruppiere alle Bookings dieser CashBox nach category_id
@@ -38,6 +41,14 @@ class HomeController extends Controller
             'categories' => $categories,
             'outgoings' => $outgoings,
         ]);
+    }
+
+    private function currentSchoolYearStart(): \Carbon\Carbon
+    {
+        $now = now();
+        $year = $now->month >= 9 ? $now->year : $now->year - 1;
+
+        return \Carbon\Carbon::create($year, 9, 1)->startOfDay();
     }
 
     public function showRegistrationForm()
