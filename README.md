@@ -1,5 +1,10 @@
 # Cashbook
 
+## Setup
+
+- `php artisan migrate`
+- `composer install`
+
 ## geplante Features
 
 - [x] Radio Button Einnahme / Ausgabe
