@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class HomeController extends Controller
 {
@@ -80,17 +82,31 @@ class HomeController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validate([
+            'email' => 'required|string',
+            'password' => 'required|string',
+        ]);
         $remember = $request->filled('remember');
 
+        // max. 5 Fehlversuche pro Minute je E-Mail und IP
+        $throttleKey = 'login:' . sha1(Str::lower($credentials['email']) . '|' . $request->ip());
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return back()->withErrors([
+                'email' => 'Zu viele Anmeldeversuche. Bitte in ' . RateLimiter::availableIn($throttleKey) . ' Sekunden erneut versuchen.',
+            ])->onlyInput('email');
+        }
+
         if (Auth::attempt($credentials, $remember)) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             return redirect()->intended(route('home'));
         }
 
+        RateLimiter::hit($throttleKey);
+
         return back()->withErrors([
             'email' => 'Die angegebenen Anmeldeinformationen sind ungültig.',
-        ]);
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
